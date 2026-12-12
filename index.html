@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>眼睛跳打卡</title>
+<style>
+  :root {
+    --bg: #fbf7f6;
+    --paper: #fffdfd;
+    --ink: #4a4045;
+    --sub: #94878c;
+    --line: #efe4e6;
+    --pink: #ffb7c5;
+    --pink-deep: #e8879c;
+    --mint: #a9dfd0;
+    --mint-deep: #6fbca4;
+    --cream: #ffe0b8;
+    --cream-deep: #d9a866;
+    --lav: #c9b8e8;
+    --lav-deep: #9b86c9;
+    --soft-shadow: 0 8px 24px rgba(180, 140, 150, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(600px 400px at 10% -5%, rgba(255, 183, 197, 0.28), transparent 70%),
+      radial-gradient(500px 400px at 100% 10%, rgba(169, 223, 208, 0.26), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  header { margin-bottom: 28px; }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 30px;
+    letter-spacing: 1px;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--sub);
+    font-size: 14px;
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--soft-shadow);
+    padding: 26px;
+    margin-bottom: 20px;
+  }
+
+  /* 计时区 */
+  .timer-card { text-align: center; padding: 34px 26px 30px; }
+
+  .timer-label {
+    color: var(--sub);
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+
+  .timer {
+    font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+    font-size: 68px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 6px;
+  }
+
+  .timer-hint {
+    height: 20px;
+    color: var(--sub);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  .timer-hint .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pink-deep);
+    margin-right: 6px;
+    animation: blink 1.2s infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    color: var(--ink);
+  }
+
+  .btn:active { transform: translateY(3px); box-shadow: none !important; }
+
+  .btn-start {
+    background: var(--mint);
+    box-shadow: 0 4px 0 var(--mint-deep);
+  }
+  .btn-start:hover { background: #b9e9dc; }
+
+  .btn-stop {
+    background: var(--pink);
+    box-shadow: 0 4px 0 var(--pink-deep);
+  }
+  .btn-stop:hover { background: #ffc6d1; }
+
+  .btn-save {
+    background: var(--lav);
+    box-shadow: 0 4px 0 var(--lav-deep);
+  }
+  .btn-save:hover { background: #d4c6ee; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--sub);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .btn-ghost:hover { color: var(--ink); background: #faf4f5; }
+
+  .btn-danger {
+    background: transparent;
+    color: #c9637a;
+    box-shadow: inset 0 0 0 1px #f0c6cf;
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  .btn-danger:hover { background: #fff0f3; }
+
+  .btn-mini {
+    background: transparent;
+    color: var(--sub);
+    box-shadow: inset 0 0 0 1px var(--line);
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  .btn-mini:hover { color: var(--ink); background: #faf4f5; }
+
+  /* 录入表单 */
+  .form-card { border-top: 4px solid var(--lav); }
+
+  .form-card h2 { margin: 0 0 4px; font-size: 18px; }
+  .form-meta { margin: 0 0 22px; color: var(--sub); font-size: 13px; }
+  .form-meta strong { color: var(--ink); font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+
+  .field { margin-bottom: 20px; }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+  }
+
+  textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 15px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fff;
+    resize: vertical;
+    min-height: 84px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  textarea:focus { border-color: var(--lav-deep); }
+  textarea::placeholder { color: #bcb0b5; }
+
+  .severity-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .severity-readout { font-size: 13px; color: var(--sub); font-weight: 400; }
+  .severity-readout b { font-size: 20px; color: var(--ink); font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  .severity-word { color: var(--lav-deep); font-weight: 600; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--mint), var(--cream) 50%, var(--pink));
+    outline: none;
+    margin: 8px 0 4px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--lav-deep);
+    box-shadow: 0 2px 6px rgba(120, 90, 110, 0.2);
+    cursor: grab;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--lav-deep);
+    box-shadow: 0 2px 6px rgba(120, 90, 110, 0.2);
+    cursor: grab;
+  }
+
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    color: #b6a9ae;
+    font-size: 11px;
+  }
+
+  .form-actions { display: flex; gap: 10px; margin-top: 24px; }
+
+  /* 历史区 */
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 0 4px;
+  }
+  .history-head h2 { margin: 0; font-size: 18px; }
+  .stats { color: var(--sub); font-size: 12px; margin-top: 4px; }
+  .btn-export {
+    background: var(--cream);
+    box-shadow: 0 4px 0 var(--cream-deep);
+    padding: 10px 18px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .btn-export:hover { background: #ffe7c8; }
+  .btn-export:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+  .record {
+    position: relative;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--soft-shadow);
+    padding: 18px 20px 16px 24px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .record::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: var(--mint);
+  }
+  .record[data-level="mid"]::before { background: var(--cream-deep); }
+  .record[data-level="high"]::before { background: var(--pink-deep); }
+
+  .record-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .record-time { font-size: 13px; color: var(--sub); margin-right: auto; }
+
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-duration { background: #f3eef7; color: var(--lav-deep); font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  .badge-low { background: #e8f7f1; color: #4a9d84; }
+  .badge-mid { background: #fff2dd; color: #b88136; }
+  .badge-high { background: #ffe8ed; color: #c25f78; }
+
+  .record-feeling {
+    margin: 12px 0 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .record-feeling.empty { color: #b6a9ae; }
+
+  .record-actions { display: flex; gap: 8px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--sub);
+    border: 1px dashed #e3d5d9;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  footer {
+    text-align: center;
+    color: #b6a9ae;
+    font-size: 12px;
+    margin-top: 28px;
+  }
+
+  @media (max-width: 520px) {
+    .wrap { padding: 26px 14px 60px; }
+    h1 { font-size: 25px; }
+    .timer { font-size: 54px; }
+    .card { padding: 20px; }
+    .timer-card { padding: 28px 16px 24px; }
+    .btn { padding: 12px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>眼睛跳打卡</h1>
+    <p class="subtitle">按下开始，记录跳动的时长、感受和严重程度</p>
+  </header>
+
+  <section class="card timer-card">
+    <div class="timer-label">本次时长</div>
+    <div class="timer" id="timerDisplay">00:00</div>
+    <div class="timer-hint" id="timerHint">准备好就按下开始</div>
+    <button class="btn btn-start" id="timerBtn">开始打卡</button>
+  </section>
+
+  <section class="card form-card" id="formCard" hidden>
+    <h2 id="formTitle">这一下是什么感觉</h2>
+    <p class="form-meta">持续 <strong id="formDuration">00:00</strong></p>
+
+    <div class="field">
+      <label for="feelingInput">当下感受</label>
+      <textarea id="feelingInput" placeholder="比如：左眼跳，像有东西在眼皮下面动，有点烦……"></textarea>
+    </div>
+
+    <div class="field">
+      <div class="severity-head">
+        <label for="severityInput">严重程度</label>
+        <span class="severity-readout"><b id="severityValue">5</b> / 10　<span class="severity-word" id="severityWord">中等</span></span>
+      </div>
+      <input type="range" id="severityInput" min="0" max="10" value="5" step="1">
+      <div class="scale"><span>0 无感</span><span>5 中等</span><span>10 极强</span></div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="cancelBtn" hidden>取消</button>
+      <button class="btn btn-save" id="saveBtn">保存记录</button>
+    </div>
+  </section>
+
+  <div class="history-head">
+    <div>
+      <h2>历史记录</h2>
+      <div class="stats" id="stats">共 0 次记录</div>
+    </div>
+    <button class="btn btn-export" id="exportBtn" disabled>导出 CSV</button>
+  </div>
+
+  <div id="recordList"></div>
+  <div class="empty-state" id="emptyState">还没有记录。<br>上面按下「开始打卡」，跳完再停下来就行。</div>
+
+  <footer>数据保存在本机浏览器里，刷新和关闭页面都不会丢</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'eye-twitch-records-v1';
+  var RUNNING_KEY = 'eye-twitch-running-since-v1';
+
+  var timerDisplay = document.getElementById('timerDisplay');
+  var timerHint = document.getElementById('timerHint');
+  var timerBtn = document.getElementById('timerBtn');
+  var formCard = document.getElementById('formCard');
+  var formTitle = document.getElementById('formTitle');
+  var formDuration = document.getElementById('formDuration');
+  var feelingInput = document.getElementById('feelingInput');
+  var severityInput = document.getElementById('severityInput');
+  var severityValue = document.getElementById('severityValue');
+  var severityWord = document.getElementById('severityWord');
+  var cancelBtn = document.getElementById('cancelBtn');
+  var saveBtn = document.getElementById('saveBtn');
+  var recordList = document.getElementById('recordList');
+  var emptyState = document.getElementById('emptyState');
+  var stats = document.getElementById('stats');
+  var exportBtn = document.getElementById('exportBtn');
+
+  var records = loadRecords();
+  var runningSince = readRunning();
+  var editingId = null;
+  var pendingDeleteId = null;
+  var draft = null;
+  var tickTimer = null;
+
+  function loadRecords() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRecords() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(records));
+  }
+
+  function readRunning() {
+    var raw = localStorage.getItem(RUNNING_KEY);
+    if (!raw) return null;
+    var ts = Number(raw);
+    return isFinite(ts) && ts > 0 ? ts : null;
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function formatDuration(ms) {
+    var total = Math.max(0, Math.floor((ms || 0) / 1000));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    return h > 0 ? pad(h) + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+  }
+
+  function formatDateTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function levelOf(score) { return score <= 3 ? 'low' : (score <= 6 ? 'mid' : 'high'); }
+
+  function wordOf(score) {
+    if (score === 0) return '没感觉';
+    if (score <= 3) return '轻微';
+    if (score <= 6) return '中等';
+    if (score <= 8) return '明显';
+    return '很难受';
+  }
+
+  function renderTimer() {
+    if (runningSince) {
+      timerDisplay.textContent = formatDuration(Date.now() - runningSince);
+    } else if (draft) {
+      timerDisplay.textContent = formatDuration(draft.durationMs);
+    } else {
+      timerDisplay.textContent = '00:00';
+    }
+  }
+
+  function startTicker() {
+    if (tickTimer) return;
+    tickTimer = setInterval(renderTimer, 250);
+  }
+
+  function stopTicker() {
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = null;
+  }
+
+  function syncTimerUI() {
+    if (runningSince) {
+      timerBtn.textContent = '停止并记录';
+      timerBtn.className = 'btn btn-stop';
+      timerHint.innerHTML = '<span class="dot"></span>正在计时';
+      startTicker();
+    } else {
+      timerBtn.textContent = '开始打卡';
+      timerBtn.className = 'btn btn-start';
+      timerHint.textContent = '准备好就按下开始';
+      stopTicker();
+    }
+    renderTimer();
+  }
+
+  function showForm() {
+    formCard.hidden = false;
+    formDuration.textContent = formatDuration(draft.durationMs);
+    feelingInput.value = draft.feeling || '';
+    severityInput.value = String(draft.severity);
+    syncSeverity();
+    formTitle.textContent = editingId ? '修改这条记录' : '这一下是什么感觉';
+    saveBtn.textContent = editingId ? '保存修改' : '保存记录';
+    cancelBtn.hidden = !editingId;
+    formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { feelingInput.focus(); }, 250);
+  }
+
+  function hideForm() {
+    formCard.hidden = true;
+    editingId = null;
+    draft = null;
+    syncTimerUI();
+  }
+
+  function syncSeverity() {
+    var score = Number(severityInput.value);
+    severityValue.textContent = String(score);
+    severityWord.textContent = wordOf(score);
+  }
+
+  function render() {
+    recordList.innerHTML = '';
+    if (records.length === 0) {
+      emptyState.hidden = false;
+    } else {
+      emptyState.hidden = true;
+      var html = '';
+      records.forEach(function (r) {
+        var level = levelOf(r.severity);
+        var isPending = pendingDeleteId === r.id;
+        var feeling = r.feeling
+          ? escapeHtml(r.feeling)
+          : '<span class="empty">（未填写感受）</span>';
+        html += '<article class="record" data-id="' + escapeHtml(r.id) + '" data-level="' + level + '">' +
+          '<div class="record-top">' +
+            '<span class="record-time">' + formatDateTime(r.startAt) + '</span>' +
+            '<span class="badge badge-duration">' + formatDuration(r.durationMs) + '</span>' +
+            '<span class="badge badge-' + level + '">' + r.severity + ' 分 · ' + wordOf(r.severity) + '</span>' +
+          '</div>' +
+          '<p class="record-feeling">' + feeling + '</p>' +
+          '<div class="record-actions">' +
+            (isPending
+              ? '<button class="btn btn-danger" data-action="confirm-delete">确认删除</button>' +
+                '<button class="btn btn-mini" data-action="cancel-delete">取消</button>'
+              : '<button class="btn btn-mini" data-action="edit">编辑</button>' +
+                '<button class="btn btn-mini" data-action="delete">删除</button>') +
+          '</div>' +
+        '</article>';
+      });
+      recordList.innerHTML = html;
+    }
+
+    var count = records.length;
+    var sum = records.reduce(function (acc, r) { return acc + Number(r.severity || 0); }, 0);
+    stats.textContent = count === 0
+      ? '共 0 次记录'
+      : '共 ' + count + ' 次记录 · 平均严重程度 ' + (sum / count).toFixed(1);
+    exportBtn.disabled = count === 0;
+  }
+
+  function exportCSV() {
+    if (records.length === 0) return;
+    var head = ['序号', '开始时间', '结束时间', '时长', '时长(秒)', '严重程度(0-10)', '当下感受'];
+    var rows = records.slice().reverse().map(function (r, i) {
+      return [
+        i + 1,
+        formatDateTime(r.startAt),
+        formatDateTime(r.endAt),
+        formatDuration(r.durationMs),
+        Math.floor(r.durationMs / 1000),
+        r.severity,
+        r.feeling || ''
+      ];
+    });
+    var csv = '\uFEFF' + [head].concat(rows).map(function (row) {
+      return row.map(function (cell) {
+        return '"' + String(cell).replace(/"/g, '""') + '"';
+      }).join(',');
+    }).join('\r\n');
+
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    var d = new Date();
+    link.href = url;
+    link.download = '眼睛跳记录_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  timerBtn.addEventListener('click', function () {
+    if (runningSince) {
+      var end = Date.now();
+      draft = {
+        startAt: runningSince,
+        endAt: end,
+        durationMs: end - runningSince,
+        feeling: '',
+        severity: 5
+      };
+      runningSince = null;
+      localStorage.removeItem(RUNNING_KEY);
+      pendingDeleteId = null;
+      render();
+      syncTimerUI();
+      showForm();
+    } else {
+      if (!formCard.hidden && !editingId) hideForm();
+      runningSince = Date.now();
+      localStorage.setItem(RUNNING_KEY, String(runningSince));
+      syncTimerUI();
+    }
+  });
+
+  severityInput.addEventListener('input', syncSeverity);
+
+  cancelBtn.addEventListener('click', function () {
+    hideForm();
+  });
+
+  saveBtn.addEventListener('click', function () {
+    if (!draft) return;
+    draft.feeling = feelingInput.value.trim();
+    draft.severity = Number(severityInput.value);
+    if (editingId) {
+      records = records.map(function (r) {
+        return r.id === editingId ? Object.assign({}, r, {
+          feeling: draft.feeling,
+          severity: draft.severity
+        }) : r;
+      });
+    } else {
+      var id = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7);
+      records.unshift(Object.assign({ id: id }, draft));
+    }
+    saveRecords();
+    hideForm();
+    render();
+  });
+
+  recordList.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    var card = btn.closest('.record');
+    if (!card) return;
+    var id = card.getAttribute('data-id');
+    var action = btn.getAttribute('data-action');
+
+    if (action === 'delete') {
+      pendingDeleteId = id;
+      render();
+    } else if (action === 'cancel-delete') {
+      pendingDeleteId = null;
+      render();
+    } else if (action === 'confirm-delete') {
+      records = records.filter(function (r) { return r.id !== id; });
+      pendingDeleteId = null;
+      if (editingId === id) hideForm();
+      saveRecords();
+      render();
+    } else if (action === 'edit') {
+      var target = records.filter(function (r) { return r.id === id; })[0];
+      if (!target) return;
+      editingId = id;
+      pendingDeleteId = null;
+      draft = {
+        startAt: target.startAt,
+        endAt: target.endAt,
+        durationMs: target.durationMs,
+        feeling: target.feeling || '',
+        severity: target.severity
+      };
+      render();
+      showForm();
+    }
+  });
+
+  exportBtn.addEventListener('click', exportCSV);
+
+  render();
+  syncTimerUI();
+})();
+</script>
+</body>
+</html>
