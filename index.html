@@ -344,9 +344,10 @@
     border-radius: 50%;
     background: var(--lav);
     color: var(--ink);
-    font-size: 24px;
-    line-height: 1;
-    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     cursor: pointer;
     box-shadow: 0 4px 0 var(--lav-deep);
     opacity: 0;
@@ -424,7 +425,7 @@
   <footer>数据保存在本机浏览器里，刷新和关闭页面都不会丢</footer>
 </div>
 
-<button class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部">↑</button>
+<button class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script>
 (function () {
