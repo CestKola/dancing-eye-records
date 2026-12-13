@@ -334,6 +334,34 @@
     margin-top: 28px;
   }
 
+  .back-to-top {
+    position: fixed;
+    right: 22px;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: var(--lav);
+    color: var(--ink);
+    font-size: 24px;
+    line-height: 1;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--lav-deep);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    z-index: 10;
+  }
+  .back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .back-to-top:active { transform: translateY(3px); box-shadow: none; }
+
   @media (max-width: 520px) {
     .wrap { padding: 26px 14px 60px; }
     h1 { font-size: 25px; }
@@ -396,6 +424,8 @@
   <footer>数据保存在本机浏览器里，刷新和关闭页面都不会丢</footer>
 </div>
 
+<button class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部">↑</button>
+
 <script>
 (function () {
   'use strict';
@@ -419,6 +449,7 @@
   var emptyState = document.getElementById('emptyState');
   var stats = document.getElementById('stats');
   var exportBtn = document.getElementById('exportBtn');
+  var backToTop = document.getElementById('backToTop');
 
   var records = loadRecords();
   var runningSince = readRunning();
@@ -702,8 +733,22 @@
 
   exportBtn.addEventListener('click', exportCSV);
 
+  function syncBackToTop() {
+    if (window.scrollY > 300) {
+      backToTop.classList.add('visible');
+    } else {
+      backToTop.classList.remove('visible');
+    }
+  }
+
+  window.addEventListener('scroll', syncBackToTop, { passive: true });
+  backToTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   render();
   syncTimerUI();
+  syncBackToTop();
 })();
 </script>
 </body>
